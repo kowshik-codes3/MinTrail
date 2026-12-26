@@ -19,18 +19,19 @@ type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   state?: ButtonState;
+  loading?: boolean;
   icon?: IconName;
   children: ReactNode;
 };
 
-export default function Button({ variant = 'secondary', size = 'medium', state = 'default', icon, children, className = '', disabled, ...props }: ButtonProps) {
+export default function Button({ variant = 'secondary', size = 'medium', state = 'default', loading = false, icon, children, className = '', disabled, ...props }: ButtonProps) {
   const unavailable = disabled || state === 'disabled';
-  const loading = state === 'loading';
+  const isLoading = loading || state === 'loading';
   return (
-    <button type="button" {...props} disabled={unavailable} aria-disabled={loading || undefined} aria-busy={loading || undefined}
-      onClick={loading ? undefined : props.onClick}
-      className={`inline-flex max-w-full items-center justify-center gap-2 rounded-field border text-sm font-semibold enabled:active:translate-y-px ${sizes[size]} ${unavailable ? 'border-rule bg-soft text-muted' : `${styles[variant][0]} ${state === 'hover' || state === 'pressed' ? styles[variant][1] : fills[variant]}`} ${state === 'pressed' ? 'translate-y-px ring-2 ring-control ring-inset' : ''} ${state === 'focus' ? 'outline-2 outline-offset-2 outline-primary' : ''} ${className}`}>
-      {loading ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-e-transparent" /> : variant === 'google' ? <Icon name="google" /> : icon && <Icon name={icon} />}{children}
+    <button type="button" {...props} disabled={unavailable} aria-disabled={isLoading || undefined} aria-busy={isLoading || undefined}
+      onClick={isLoading ? undefined : props.onClick}
+      className={`inline-flex max-w-full items-center justify-center gap-2 rounded-field border text-sm font-semibold transition-[transform,background-color,border-color,color] duration-[var(--motion-fast)] ease-[var(--ease-bounce)] enabled:hover:-translate-y-px enabled:active:scale-[0.96] ${sizes[size]} ${unavailable ? 'cursor-not-allowed border-rule bg-soft text-muted' : `${styles[variant][0]} ${state === 'hover' || state === 'pressed' ? styles[variant][1] : fills[variant]}`} ${state === 'pressed' ? 'scale-[0.96] ring-2 ring-control ring-inset' : ''} ${state === 'focus' ? 'outline-2 outline-offset-2 outline-primary' : ''} ${className}`}>
+      {isLoading ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-e-transparent" /> : variant === 'google' ? <Icon name="google" /> : icon && <Icon name={icon} />}{children}
     </button>
   );
 }

@@ -1,4 +1,5 @@
 import Icon from '../ui/Icon';
+import ProgressBar from '../finance/ProgressBar';
 
 export type UploadStatus = { kind: 'progress'; file: string; percent: number } | { kind: 'success' | 'failure'; file: string; message: string };
 
@@ -8,6 +9,6 @@ export default function UploadState({ status }: { status: UploadStatus }) {
       <Icon name={status.kind === 'failure' ? 'alert' : status.kind === 'success' ? 'check' : 'clock'} />
       <span className="min-w-0 break-words">{status.kind === 'progress' ? 'In progress' : status.kind === 'success' ? 'Success' : 'Failed'} · {status.file}</span>
     </p>
-    {status.kind === 'progress' ? <progress aria-label={`Reading ${status.file}`} className="h-2 w-full accent-primary" value={status.percent} max={100} /> : <p className="text-sm text-muted">{status.message}</p>}
+    {status.kind === 'progress' ? <ProgressBar value={status.percent} label={`Reading ${status.file}`} /> : <p className="text-sm text-muted">{status.message}</p>}
   </div>;
 }

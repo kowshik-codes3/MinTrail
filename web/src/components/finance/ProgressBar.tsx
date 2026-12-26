@@ -17,7 +17,7 @@ export default function ProgressBar({ value, label, status = 'normal' }: Progres
       <span className="tabular-nums">{value}%</span>
     </div>
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={fill} aria-valuetext={`${value}% · ${current.label}`} className="h-2 overflow-hidden rounded-full bg-soft ring-1 ring-rule">
-      <div className={`h-full rounded-full ${current.color}`} style={{ width: `${fill}%` }} />
+      <div className={`motion-bar h-full rounded-full ${current.color}`} style={{ width: `${fill}%` }} />
     </div>
   </div>;
 }

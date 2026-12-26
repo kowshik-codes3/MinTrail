@@ -89,3 +89,35 @@ WCAG AA contrast, visible keyboard focus, and full keyboard use.
 ## Code rules
 - Calculations happen in the backend. Screens only display results.
 - No real financial data or secrets in sample props.
+
+## Motion
+Feel: smooth with a light bounce. Quick and never in the way.
+
+### Timing and easing
+Reuse these CSS variables everywhere (`web/src/index.css`):
+
+| Variable | Value | Use |
+| --- | --- | --- |
+| `--motion-fast` | `120ms` | Press and hover |
+| `--motion-medium` | `200ms` | Menus, tooltips, toasts, tabs |
+| `--motion-slow` | `300ms` | Modals, sidebar, page changes |
+| `--ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Springy feedback (buttons, standard modals) |
+| `--ease-smooth` | `cubic-bezier(0.22, 1, 0.36, 1)` | Calm transitions (sidebar, menus, charts, errors) |
+
+### Behaviour
+- **Buttons:** shrink to `0.96` on press, spring back on release; slight lift on hover.
+- **Menus & dropdowns:** fade and scale from `0.95`, anchored to the trigger button.
+- **Modals:** fade the backdrop, spring the panel up; animate close too (smooth, no bounce, on delete confirmations).
+- **Sidebar:** animate width smoothly, fade labels, no text wrapping or content jumping.
+- **Toasts:** slide in and out.
+- **Tabs & navigation:** active indicator slides between items.
+- **Cards & pages:** short fade and rise on first load only.
+- **Progress bars & charts:** animate smoothly to their values.
+
+### Rules
+- CSS and Tailwind only — no new packages.
+- Prefer `transform` and `opacity`.
+- No bounce on amounts, errors, or delete confirmations.
+- Always respect `prefers-reduced-motion`.
+- Never delay a click or block input while animating.
+- Keep keyboard and focus behaviour intact.

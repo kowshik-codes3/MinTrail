@@ -5,3 +5,4 @@ export { default as TransactionRow } from './TransactionRow';
 export { default as TransactionTable, type Transaction } from './TransactionTable';
 export { default as ProgressBar } from './ProgressBar';
 export { default as FinanceChart, type ChartPoint } from './FinanceChart';
+export { default as AddTransactionModal } from './AddTransactionModal';

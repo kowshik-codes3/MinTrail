@@ -40,6 +40,7 @@ export default function ShowcasePage() {
   const [message, setMessage] = useState('');
   const [dialog, setDialog] = useState<'info' | 'delete' | 'sign-in' | null>(null);
   const [tab, setTab] = useState(0);
+  const [dataState, setDataState] = useState(0);
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState('');
   const [sent, setSent] = useState('');
@@ -95,6 +96,7 @@ export default function ShowcasePage() {
   };
 
   return <>
+    <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-30 focus:rounded-field focus:border focus:border-control focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary">Skip to main content</a>
     <header id="top" className="border-b border-rule bg-paper">
       <div className="mx-auto flex min-h-16 max-w-library flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-4">
@@ -103,12 +105,12 @@ export default function ShowcasePage() {
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden items-center gap-2 rounded-full border border-rule bg-canvas px-3 py-1 text-xs font-semibold text-muted sm:inline-flex">Library v2.0</span>
-          <Button icon={dark ? 'sun' : 'moon'} aria-pressed={dark} aria-label="Dark theme" onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</Button>
+          <Button icon={dark ? 'sun' : 'moon'} aria-pressed={dark} aria-label={dark ? 'Dark' : 'Light'} onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</Button>
         </div>
       </div>
     </header>
 
-    <main className="mx-auto max-w-library px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-library px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
       <div className="relative isolate grid overflow-hidden rounded-panel bg-hero text-hero-title shadow-banner md:grid-cols-[1.25fr_1fr]">
         <div className="relative z-10 flex flex-col items-start justify-center px-6 pt-6 pb-3 sm:px-8 md:py-8 lg:px-12">
           <span className="inline-flex items-center gap-2 rounded-full bg-hero-accent px-3 py-1 text-xs font-bold tracking-wide text-art-ink uppercase">
@@ -140,6 +142,8 @@ export default function ShowcasePage() {
                   <Button variant={variant} icon={icon} onClick={actionHandlers[variant]}>{label}</Button>
                 </Variant>)}
                 <Variant label="Icon"><IconButton label={hideAmounts ? 'Show amounts' : 'Hide amounts'} aria-pressed={hideAmounts} tone="accent" icon={hideAmounts ? 'eyeOff' : 'eye'} onClick={() => setHideAmounts(!hideAmounts)} /></Variant>
+                <Variant label="Icon disabled"><IconButton label="Hide amounts unavailable" icon="eye" disabled /></Variant>
+                <Variant label="Loading prop"><Button variant="secondary" loading>Loading…</Button></Variant>
               </div>
             </Specimen></div>
             <Specimen title="Button sizes" meta="3 sizes">
@@ -165,14 +169,17 @@ export default function ShowcasePage() {
                 <TextField label="Search" icon="search" type="search" placeholder="Search transactions" value={query} hint="Filters the sample table." onChange={e => { setQuery(e.target.value); setPage(1); }} />
                 <TextField label="Date picker" type="date" value={date} hint={formatDate(activeDate)} onChange={e => setDate(e.target.value)} />
                 <TextField label="Error state" defaultValue="-" error="Enter a valid reference." readOnly />
+                <TextField label="Disabled text" defaultValue="Read-only value" disabled hint="Cannot be edited right now." />
               </div>
             </Specimen>
             <Specimen title="Selection controls" meta="5 variants">
               <div className="grid gap-4">
                 <SelectField label="Category select" options={categories} value={category} hint="Applied to the sample expense." onChange={e => setCategory(e.target.value)} />
+                <SelectField label="Disabled select" options={categories} value={category} disabled error="Select is currently locked." onChange={() => {}} />
                 <ChoiceField kind="checkbox" label="Checkbox" options={['Include credits']} selected={includeCredits ? ['Include credits'] : []} onChange={() => { setIncludeCredits(!includeCredits); setPage(1); }} />
                 <ChoiceField kind="radio" label="Radio · Budget view" options={['Monthly', 'Quarterly']} selected={[view]} onChange={setView} />
                 <Switch label="Hide amounts" checked={hideAmounts} onChange={setHideAmounts} />
+                <Switch label="Auto-sync (disabled)" checked={false} disabled hint="Connect an account to enable." onChange={() => {}} error="Sync unavailable in preview." />
                 <RangeField label="Slider · Budget used" value={budget} onChange={setBudget} hint="Updates the budget card preview." />
               </div>
             </Specimen>
@@ -235,6 +242,13 @@ export default function ShowcasePage() {
                 <FinanceCard variant="recurring" kind="EMI" title="Laptop EMI" amount={2500} due={sampleDate(12, 28)} hidden={hideAmounts} />
               </div>
             </Specimen>
+            <div className="md:col-span-2"><Specimen title="Card states" meta="Loading / empty / error">
+              <div className="grid gap-3 md:grid-cols-3">
+                <FinanceCard variant="stat" title="Net salary" amount={0} detail="" loading />
+                <FinanceCard variant="stat" title="Bonus" amount={0} detail="" empty="No bonus recorded yet." />
+                <FinanceCard variant="stat" title="Tax estimate" amount={0} detail="" error="Sample error loading card." onRetry={() => setMessage('Retry complete.')} />
+              </div>
+            </Specimen></div>
           </div>
         </LibrarySection>
 
@@ -259,8 +273,9 @@ export default function ShowcasePage() {
               </div>
             </Specimen>
             <div className="md:col-span-2"><Specimen title="Transaction table" meta={`Page ${currentPage} of ${totalPages}`}>
-              <TransactionTable rows={pageRows} hidden={hideAmounts} />
-              <div className="mt-4"><Pagination label="Transaction table pages" page={currentPage} total={totalPages} onChange={setPage} /></div>
+              <div className="mb-4"><Tabs label="Data view state" tabs={['Loaded', 'Loading', 'Empty', 'Error']} active={dataState} onChange={setDataState}>Showing {['loaded', 'loading', 'empty', 'error'][dataState]} state for table and charts below.</Tabs></div>
+              <TransactionTable rows={dataState === 2 ? [] : pageRows} hidden={hideAmounts} loading={dataState === 1} error={dataState === 3 ? 'Sample error loading transactions.' : undefined} onRetry={() => setDataState(0)} />
+              {dataState === 0 && <div className="mt-4"><Pagination label="Transaction table pages" page={currentPage} total={totalPages} onChange={setPage} /></div>}
             </Specimen></div>
             <Specimen title="Progress bar" meta="3 variants">
               <div className="grid gap-4">
@@ -270,7 +285,7 @@ export default function ShowcasePage() {
               </div>
             </Specimen>
             {([{ title: 'Donut chart', variant: 'donut', data: spendingData }, { title: 'Bar chart', variant: 'bar', data: spendingData }, { title: 'Line chart', variant: 'line', data: trend }] as const).map(chart =>
-              <Specimen key={chart.variant} title={chart.title} meta="Legend + tooltip"><FinanceChart {...chart} hidden={hideAmounts} /></Specimen>
+              <Specimen key={chart.variant} title={chart.title} meta="Legend + tooltip"><FinanceChart {...chart} data={dataState === 2 ? [] : chart.data} hidden={hideAmounts} loading={dataState === 1} error={dataState === 3 ? 'Sample error loading chart.' : undefined} onRetry={() => setDataState(0)} /></Specimen>
             )}
           </div>
         </LibrarySection>
