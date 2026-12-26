@@ -1,0 +1,10 @@
+{
+  "description": "A showcase of reusable finance UI elements for salaried people in India, with clearly labeled components and variants for easy browsing.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
