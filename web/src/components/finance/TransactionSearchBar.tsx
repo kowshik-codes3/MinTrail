@@ -1,10 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fetchSearchSuggestions, type SearchChip, type SearchSuggestions, type TransactionSort } from '../../api/transactions';
+import { getFirebaseAuth } from '../../lib/firebase';
 import { SelectField, TextField } from '../forms';
 import { Button, Icon } from '../ui';
 
-const RECENT_KEY = 'mintrail_recent_searches';
+const LEGACY_RECENT_KEY = 'mintrail_recent_searches';
 const MAX_RECENT = 6;
+
+function recentStorageKey(): string | null {
+  const uid = getFirebaseAuth()?.currentUser?.uid;
+  return uid ? `${LEGACY_RECENT_KEY}:${uid}` : null;
+}
 
 const SORT_OPTIONS: { value: TransactionSort; label: string }[] = [
   { value: 'relevance', label: 'Best match' },
@@ -16,7 +22,11 @@ const SORT_OPTIONS: { value: TransactionSort; label: string }[] = [
 
 function loadRecent(): string[] {
   try {
-    const raw = localStorage.getItem(RECENT_KEY);
+    // Drop legacy unscoped key so searches never leak across accounts on a shared browser.
+    localStorage.removeItem(LEGACY_RECENT_KEY);
+    const key = recentStorageKey();
+    if (!key) return [];
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string').slice(0, MAX_RECENT) : [];
@@ -27,7 +37,9 @@ function loadRecent(): string[] {
 
 function saveRecent(items: string[]) {
   try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(items.slice(0, MAX_RECENT)));
+    const key = recentStorageKey();
+    if (!key) return;
+    localStorage.setItem(key, JSON.stringify(items.slice(0, MAX_RECENT)));
   } catch {
     // ignore storage errors
   }
