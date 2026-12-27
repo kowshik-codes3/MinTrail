@@ -1,0 +1,16 @@
+# Python
+backend/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & secrets
+backend/.env
+backend/serviceAccount.json
+web/.env.local
+web/.env.*.local
+!web/.env.example
+
+# Node / Build
+web/node_modules/
+web/dist/

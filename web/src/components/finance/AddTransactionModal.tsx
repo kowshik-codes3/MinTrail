@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Modal } from '../ui';
+import { Button, Modal, Notice } from '../ui';
 import { ChoiceField, SelectField, TextField } from '../forms';
 import { TRANSACTION_CATEGORIES, type NewTransactionInput, type TransactionDirection } from '../../types/transaction';
 import { formatIsoDate, rupeesToPaise, todayIsoDate } from '../../utils/money';
@@ -19,6 +19,7 @@ export default function AddTransactionModal({ open, onClose, onSave }: AddTransa
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('Groceries');
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function AddTransactionModal({ open, onClose, onSave }: AddTransa
     setDescription('');
     setCategory('Groceries');
     setErrors({});
+    setSubmitError('');
     setSaving(false);
   }, [open]);
 
@@ -66,6 +68,7 @@ export default function AddTransactionModal({ open, onClose, onSave }: AddTransa
     if (Object.keys(nextErrors).length > 0 || amountPaise === null) return;
 
     setSaving(true);
+    setSubmitError('');
     try {
       await onSave({
         date,
@@ -75,6 +78,8 @@ export default function AddTransactionModal({ open, onClose, onSave }: AddTransa
         category,
       });
       onClose();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Could not save transaction. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -82,6 +87,7 @@ export default function AddTransactionModal({ open, onClose, onSave }: AddTransa
 
   return <Modal open={open} onClose={onClose} hideActions title="Add transaction" description="Record a new debit or credit entry.">
     <form onSubmit={handleSubmit} noValidate className="mt-5 grid gap-4">
+      {submitError && <Notice tone="danger" title="Save failed" message={submitError} onDismiss={() => setSubmitError('')} />}
       <TextField
         label="Date"
         type="date"

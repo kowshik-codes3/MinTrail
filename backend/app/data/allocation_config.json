@@ -1,0 +1,24 @@
+{
+  "allocations": {
+    "short": {
+      "low": { "equity": 0, "debt": 90, "gold": 10 },
+      "medium": { "equity": 0, "debt": 85, "gold": 15 },
+      "high": { "equity": 0, "debt": 80, "gold": 20 }
+    },
+    "medium": {
+      "low": { "equity": 25, "debt": 65, "gold": 10 },
+      "medium": { "equity": 40, "debt": 50, "gold": 10 },
+      "high": { "equity": 55, "debt": 35, "gold": 10 }
+    },
+    "long": {
+      "low": { "equity": 45, "debt": 45, "gold": 10 },
+      "medium": { "equity": 65, "debt": 25, "gold": 10 },
+      "high": { "equity": 80, "debt": 10, "gold": 10 }
+    }
+  },
+  "annual_returns_pct": {
+    "equity": { "low": 7.0, "expected": 11.0, "high": 14.0 },
+    "debt": { "low": 5.0, "expected": 6.5, "high": 7.5 },
+    "gold": { "low": 4.0, "expected": 7.0, "high": 9.5 }
+  }
+}

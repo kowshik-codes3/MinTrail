@@ -25,6 +25,8 @@ Components use tokens only, never hex values.
 | `--color-soft` | #f1f5f9 | #1b2a3e | Muted fills |
 | `--color-rule` | #e2e8f0 | #2b3b51 | Borders, dividers, shadows |
 | `--color-control` | #64748b | #8497b0 | Input and button borders |
+| `--color-switch-on` | primary | #5eead4 | Checked switch track |
+| `--color-switch-thumb` | on-primary | #092725 | Checked switch thumb |
 | `--color-ink` | #0f172a | #f1f5f9 | Main text |
 | `--color-muted` | #475569 | #b7c6d9 | Helper text |
 | `--color-hero` | #084943 | #084943 | Feature panels |
@@ -40,10 +42,10 @@ Status colours stay separate from the brand colour. Always add an icon or a labe
 | `--color-lime` | #dcfce7 | #153b30 | Success fill |
 | `--color-warning` | #b45309 | #fdba74 | Near limit |
 | `--color-yellow` | #fef3c7 | #462f20 | Warning fill |
-| `--color-danger` | #b91c1c | #fca5a5 | Errors, over limit, delete |
-| `--color-danger-hover` | #991b1b | #fecaca | Delete hover |
-| `--color-on-danger` | #ffffff | #410e14 | Text on danger |
-| `--color-pink` | #fee2e2 | #492730 | Danger fill |
+| `--color-danger` | #b91c1c | #ff6b6b | Errors, over limit, delete |
+| `--color-danger-hover` | #991b1b | #ff8a8a | Delete hover |
+| `--color-on-danger` | #ffffff | #2e060c | Text on danger |
+| `--color-pink` | #fee2e2 | #701a28 | Danger fill |
 | `--color-info` | #1d4ed8 | #93c5fd | Information |
 | `--color-blue` | #dbeafe | #183556 | Info fill |
 
