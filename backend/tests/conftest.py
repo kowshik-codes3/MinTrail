@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.auth import verify_firebase_token
 from app.core.config import normalize_database_url
 from app.core.database import Base, get_db
-from app.main import app
+from app.main import app, reset_rate_limits
 from app.models.category import Category
 
 ALLOWED_TEST_DB_HOSTS = frozenset({"localhost", "127.0.0.1"})
@@ -132,6 +132,8 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[verify_firebase_token] = override_verify_token
     try:
         with TestClient(app) as test_client:
+            reset_rate_limits()
             yield test_client
     finally:
+        reset_rate_limits()
         app.dependency_overrides.clear()

@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage';
 import GoalsPage from './pages/GoalsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import PlanPage from './pages/PlanPage';
+import PrivacyPage from './pages/PrivacyPage';
 import ReviewPage from './pages/ReviewPage';
 import SignInPage from './pages/SignInPage';
 import TransactionsPage from './pages/TransactionsPage';
@@ -30,6 +31,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/signin" replace />} />
         <Route path="/signin" element={<SignInPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/showcase" element={<ShowcasePage />} />
         <Route element={<RequireAuth />}>
           <Route path="/dashboard" element={<DashboardPage />} />

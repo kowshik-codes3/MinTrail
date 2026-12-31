@@ -128,7 +128,7 @@ export default function AppShell() {
         <footer className="border-t border-rule bg-paper px-4 py-4 sm:px-6">
           <div className="mx-auto flex max-w-library flex-wrap items-center justify-between gap-2 text-sm text-muted">
             <span><strong className="text-ink">{APP_NAME}</strong> · {currentYear}</span>
-            <span>Sample data only</span>
+            <NavLink to="/privacy" className="font-semibold text-primary underline underline-offset-4">Privacy &amp; data</NavLink>
           </div>
         </footer>
       </div>

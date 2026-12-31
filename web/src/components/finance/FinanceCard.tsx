@@ -4,7 +4,7 @@ import Money from './Money';
 import ProgressBar from './ProgressBar';
 import { formatDate } from '../../finance';
 
-type FinanceCardProps = { title: string; amount: number; hidden?: boolean; loading?: boolean; empty?: string; error?: string; onRetry?: () => void } & (
+type FinanceCardProps = { title: string; amount: number; amountClassName?: string; hidden?: boolean; loading?: boolean; empty?: string; error?: string; onRetry?: () => void } & (
   { variant: 'stat'; detail: string } |
   { variant: 'goal'; target: number; start: Date; end: Date } |
   { variant: 'budget'; limit: number; category: string } |
@@ -13,7 +13,7 @@ type FinanceCardProps = { title: string; amount: number; hidden?: boolean; loadi
 const icons: Record<FinanceCardProps['variant'], IconName> = { stat: 'rupee', goal: 'target', budget: 'chart', recurring: 'calendar' };
 
 export default function FinanceCard(props: FinanceCardProps) {
-  const { title, amount, variant, hidden, loading, empty, error, onRetry } = props;
+  const { title, amount, amountClassName = '', variant, hidden, loading, empty, error, onRetry } = props;
   const ratio = variant === 'goal' ? props.target : variant === 'budget' ? props.limit : 0;
   const percent = ratio > 0 ? Math.round(amount / ratio * 100) : 0;
   return <article className="motion-enter grid min-w-0 gap-3 rounded-panel border border-rule bg-canvas p-4">
@@ -22,7 +22,7 @@ export default function FinanceCard(props: FinanceCardProps) {
       : error ? <FeedbackState variant="error" title={`Couldn’t load ${title}`} description={error} action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined} />
       : empty ? <FeedbackState variant="empty" title="No data yet" description={empty} />
       : <>
-        <Money value={amount} hidden={hidden} className="break-words text-2xl" />
+        <Money value={amount} hidden={hidden} className={`break-words text-2xl ${amountClassName}`} />
         <p className="text-sm text-muted">
           {variant === 'stat' && props.detail}
           {variant === 'goal' && <>{formatDate(props.start)} – {formatDate(props.end)}</>}

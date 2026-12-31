@@ -182,6 +182,7 @@ export default function DashboardPage() {
             variant="stat"
             title="Net saved"
             amount={data.net_saved_paise / 100}
+            amountClassName={data.net_saved_paise < 0 ? 'text-danger' : ''}
             detail={formatDelta(data.net_saved_change_pct, data.prev_net_saved_paise)}
           />
         </div>

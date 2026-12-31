@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Icon, Notice } from '../components/ui';
 import { APP_NAME, SIGN_IN_TAGLINE } from '../brand';
 import { useAuth } from '../context/AuthContext';
@@ -46,7 +46,8 @@ export default function SignInPage() {
       </Button>
 
       <p className="text-center text-xs text-muted">
-        Sign in with your Google account to continue.
+        Sign in with your Google account to continue.{' '}
+        <Link to="/privacy" className="font-semibold text-primary underline underline-offset-4">Privacy &amp; data</Link>
       </p>
     </section>
   </main>;

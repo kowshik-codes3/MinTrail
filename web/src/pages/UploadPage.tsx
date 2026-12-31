@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
   confirmImport,
   previewImport,
@@ -27,9 +28,22 @@ const MAPPING_FIELDS: { key: keyof ColumnMapping; label: string }[] = [
 
 type Step = 'upload' | 'preview' | 'summary';
 
+const CONSENT_KEY_PREFIX = 'mintrail_upload_consent:';
+
+function readUploadConsent(uid?: string): boolean {
+  if (!uid) return false;
+  try {
+    return localStorage.getItem(`${CONSENT_KEY_PREFIX}${uid}`) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export default function UploadPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [step, setStep] = useState<Step>('upload');
+  const [consentGiven, setConsentGiven] = useState(() => readUploadConsent(user?.uid));
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping | null>(null);
@@ -92,12 +106,35 @@ export default function UploadPage() {
     {error && <Notice tone="danger" title="Import error" message={error} onDismiss={() => setError('')} />}
 
     {step === 'upload' && <div className="motion-enter grid gap-4 rounded-panel border border-rule bg-paper p-4 shadow-panel sm:p-6">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-field border border-rule bg-canvas p-3 text-sm">
+        <input
+          type="checkbox"
+          checked={consentGiven}
+          onChange={event => {
+            const next = event.target.checked;
+            setConsentGiven(next);
+            if (user?.uid) {
+              try {
+                if (next) localStorage.setItem(`${CONSENT_KEY_PREFIX}${user.uid}`, 'true');
+                else localStorage.removeItem(`${CONSENT_KEY_PREFIX}${user.uid}`);
+              } catch {
+                // ignore storage errors
+              }
+            }
+          }}
+          className="mt-0.5 size-4 shrink-0 accent-primary"
+        />
+        <span>
+          I understand my statement is parsed in memory (never saved as a file) and only transaction rows are stored in my private account.{' '}
+          <Link to="/privacy" className="font-semibold text-primary underline underline-offset-4">Privacy &amp; data</Link>
+        </span>
+      </label>
       <FileUpload
         label="Drop your bank statement here"
         accept=".csv,.xlsx,.xls,.pdf"
-        helperText="CSV or XLSX · up to 10 MB (XLS and PDF not supported yet)"
+        helperText={consentGiven ? 'CSV or XLSX · up to 10 MB (XLS and PDF not supported yet)' : 'Check the consent box above to enable statement upload'}
         unsupportedExtensions={['.xls', '.pdf']}
-        disabled={loading}
+        disabled={loading || !consentGiven}
         onFileSelect={selected => void runPreview(selected)}
       />
       {loading && <FeedbackState variant="spinner" title="Reading and analysing statement…" />}
